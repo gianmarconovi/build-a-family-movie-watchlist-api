@@ -1,21 +1,28 @@
-import jwt from 'jsonwebtoken';
-
-const JWT_SECRET = process.env.JWT_SECRET || 'your-secret-key'; // Assicurati che corrisponda a quello usato nel login
+import jwt from "jsonwebtoken";
 
 export function authenticate(req, res, next) {
-  const authHeader = req.headers.authorization;
+  const authorization = req.headers.authorization;
 
-  if (!authHeader || !authHeader.startsWith('Bearer ')) {
-    return res.status(401).json({ error: 'No token provided.' });
+  // Check whether a Bearer token is provided
+  if (!authorization || !/^Bearer\s+\S+$/i.test(authorization)) {
+    return res.status(401).json({
+      error: "No token provided.",
+    });
   }
 
-  const token = authHeader.split(' ')[1];
+  const token = authorization.split(/\s+/)[1];
 
   try {
-    const decoded = jwt.verify(token, JWT_SECRET);
+    // Verify the token
+    const decoded = jwt.verify(token, process.env.JWT_SECRET);
+
+    // Attach decoded user information to the request
     req.user = decoded;
+
     next();
-  } catch (err) {
-    return res.status(401).json({ error: 'Invalid or expired token.' });
+  } catch (error) {
+    return res.status(401).json({
+      error: "Invalid or expired token.",
+    });
   }
 }

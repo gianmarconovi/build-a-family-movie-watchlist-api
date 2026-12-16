@@ -1,14 +1,19 @@
 export function authorizeModification(req, res, next) {
-  const { role, id } = req.user;
-  const { userId } = req.params;
+  const { id, role } = req.user;
+  const userId = req.params.userId;
 
-  if (role === 'parent') {
+  // Parents can modify any watchlist
+  if (role === "parent") {
     return next();
   }
 
-  if (role === 'child' && String(id) === String(userId)) {
+  // Children can modify only their own watchlist
+  if (role === "child" && String(id) === String(userId)) {
     return next();
   }
 
-  return res.status(403).json({ error: 'Access denied' });
+  // Deny access to everyone else
+  return res.status(403).json({
+    error: "Access denied",
+  });
 }
